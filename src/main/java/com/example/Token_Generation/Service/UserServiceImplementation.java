@@ -7,6 +7,7 @@ import com.example.Token_Generation.Repository.UserRepository;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.*;
 import org.springframework.stereotype.Service;
+
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -28,7 +29,6 @@ public class UserServiceImplementation implements UserDetailsService {
                 .map(role -> role.startsWith("ROLE_") ? role : "ROLE_" + role)
                 .map(SimpleGrantedAuthority::new)
                 .collect(Collectors.toList());
-
         return new User(user.getUsername(), user.getPassword(), auths);
     }
 }
