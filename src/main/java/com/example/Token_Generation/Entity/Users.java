@@ -24,8 +24,6 @@ public class Users {
     private String password;
     @Column(nullable = false)
     private String role;
-
-
     @OneToMany(mappedBy = "user", fetch = FetchType.LAZY)
     @JsonIgnore
     @ToString.Exclude
