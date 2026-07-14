@@ -3,7 +3,7 @@ package com.example.Token_Generation.Service;
 
 import com.example.Token_Generation.Entity.Users;
 import com.example.Token_Generation.Repository.UserRepository;
-import org.springframework.beans.factory.annotation.Autowired;
+
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.*;
 import org.springframework.stereotype.Service;
@@ -13,7 +13,6 @@ import java.util.stream.Collectors;
 
 @Service
 public class UserServiceImplementation implements UserDetailsService {
-    @Autowired
     private final UserRepository userRepository;
 
     public UserServiceImplementation(UserRepository userRepository) {

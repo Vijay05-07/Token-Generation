@@ -3,11 +3,9 @@ package com.example.Token_Generation.Service;
 
 import io.jsonwebtoken.*;
 import io.jsonwebtoken.security.Keys;
-import jakarta.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
-
 import javax.crypto.SecretKey;
 import java.nio.charset.StandardCharsets;
 import java.util.Date;
@@ -20,10 +18,7 @@ public class JwtService {
     @Value("${jwt.secret}")
     private String SECRET_KEY;
     private static final long EXPIRATION_TIME = 1000 * 60 ;
-    @PostConstruct
-    public void init() {
-        System.out.println("JWT Secret: " + SECRET_KEY);
-    }
+
 
     public String generateToken(String username, String role) {
         Map<String, Object> claims = new HashMap<>();
@@ -65,7 +60,6 @@ public class JwtService {
     }
 
     private SecretKey getSigningKey() {
-        System.out.println("Signing Key = " + SECRET_KEY);
         return Keys.hmacShaKeyFor(SECRET_KEY.getBytes(StandardCharsets.UTF_8));
     }
 

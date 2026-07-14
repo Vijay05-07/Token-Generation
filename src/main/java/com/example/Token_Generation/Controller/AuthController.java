@@ -33,13 +33,11 @@ public class AuthController {
 
     @PostMapping("/validate")
     public ResponseEntity<?> checkTokenValidity(@RequestHeader("Authorization") String authHeader) {
-
         if (authHeader == null || !authHeader.startsWith("Bearer ")) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                     .body(Map.of("valid", false, "message", "Missing or invalid Authorization header format"));
         }
         String token = authHeader.substring(7);
-
         boolean isValid = jwtService.validateToken(token);
         if (isValid) {
             return ResponseEntity.ok(Map.of("valid", true, "message", "Token is active and valid"));
