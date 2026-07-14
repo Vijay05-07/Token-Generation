@@ -2,47 +2,89 @@ package com.example.Token_Generation.Service;
 
 import com.example.Token_Generation.Dto.EmployeeDto;
 import com.example.Token_Generation.Entity.Employee;
-import com.example.Token_Generation.Exceptions.EmployeeAlreadyPresentException;
+import com.example.Token_Generation.Entity.Users;
+import com.example.Token_Generation.Exceptions.EmployeeFoundException;
+import com.example.Token_Generation.Exceptions.EmployeeNotFoundException;
 import com.example.Token_Generation.Mapper.EmployeeMapper;
 import com.example.Token_Generation.Repository.EmployeeRepository;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.example.Token_Generation.Repository.UserRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+@Service
+public class EmployeeServiceImpl implements EmployeeService {
 
-public class EmployeeServiceImpl {
-    EmployeeService employeeService;
-    EmployeeRepository employeeRepository;
-    @Autowired
-    EmployeeMapper employeeMapper;
+    private final EmployeeRepository employeeRepository;
+    private final EmployeeMapper employeeMapper;
+    private final UserRepository userRepository;
 
-    public EmployeeServiceImpl(EmployeeService employeeService, EmployeeRepository employeeRepository) {
-        this.employeeService = employeeService;
+
+    public EmployeeServiceImpl(EmployeeRepository employeeRepository,
+                               EmployeeMapper employeeMapper,
+                               UserRepository userRepository) {
         this.employeeRepository = employeeRepository;
+        this.employeeMapper = employeeMapper;
+        this.userRepository = userRepository;
     }
-
-    public EmployeeDto createEmployee(EmployeeDto employeeDto){
-        Employee employee=employeeMapper.toEmployeeEntity(employeeDto);
-        boolean present=employeeRepository.existEmployeeByEmail(employee.getEmpEmail());
-        if(present){
-            throw new EmployeeAlreadyPresentException("Employee Already present");
+    @Override
+    public EmployeeDto setEmployee(EmployeeDto employeeDto) {
+        String currentUsername = SecurityContextHolder.getContext().getAuthentication().getName();
+        Users users = userRepository.findByUsername(currentUsername)
+                .orElseThrow(() -> new RuntimeException("Logged-in user account not found."));
+        Employee employee = employeeMapper.toEntity(employeeDto);
+        boolean exist = employeeRepository.existsEmployeeByEmail(employee.getEmail());
+        if (exist) {
+            throw new EmployeeFoundException("Employee already present");
+        } else {
+            employee.setUser(users);
+            employee.setUpdatedAt(LocalDateTime.now());
+            employee.setCreatedAt(LocalDateTime.now());
+            employeeRepository.save(employee);
         }
-        employeeRepository.save(employee);
         return employeeDto;
     }
-    public List<EmployeeDto> getEmployees(){
-        List<Employee> employeeList = new ArrayList<>(employeeRepository.findAll());
-
-       List<EmployeeDto> employeeDtos=new ArrayList<>();
-       for(Employee Employee:employeeList){
-           EmployeeDto employeeDto=employeeMapper.toEmployeeDto(Employee);
-           employeeDtos.add(employeeDto);
-       }
-       return employeeDtos;
+    @Override
+    public EmployeeDto getByID(Long id) {
+        Employee employee = employeeRepository.findById(id)
+                .orElseThrow(() -> new EmployeeNotFoundException("Employee not present"));
+        return employeeMapper.toEmployeeDto(employee);
     }
+    @Override
+    public EmployeeDto UpdateData(Long id, EmployeeDto employeeDto) {
+        Employee employee = employeeMapper.toEntity(employeeDto);
+        Employee oldData = employeeRepository.findById(id)
+                .orElseThrow(() -> new EmployeeNotFoundException("Employee not found"));
 
+        if (employee.getName() != null) {
+            oldData.setName(employee.getName());
+        }
+        if (employee.getEmail() != null) {
+            oldData.setEmail(employee.getEmail());
+        }
+        if (employee.getEmpSalary() != null) {
+            oldData.setEmpSalary(employee.getEmpSalary());
+        }
+        if (employee.getStatus() != null) {
+            oldData.setStatus(employee.getStatus());
+        }
+
+        oldData.setUpdatedAt(LocalDateTime.now());
+        employeeRepository.save(oldData);
+        return employeeMapper.toEmployeeDto(oldData);
+    }
+    @Override
+    public EmployeeDto deleteData(Long id) {
+        Employee oldData = employeeRepository.findById(id)
+                .orElseThrow(() -> new EmployeeNotFoundException("Employee not found"));
+        oldData.setStatus("inactive");
+        employeeRepository.save(oldData);
+        return employeeMapper.toEmployeeDto(oldData);
+    }
     @Override
     public List<EmployeeDto> findEmployee(Pageable pageable) {
         Page<Employee> employeePage = employeeRepository.findByActive(pageable);

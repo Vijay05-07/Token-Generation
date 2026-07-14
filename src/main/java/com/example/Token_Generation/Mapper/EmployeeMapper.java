@@ -1,27 +1,37 @@
 package com.example.Token_Generation.Mapper;
 
+
 import com.example.Token_Generation.Dto.EmployeeDto;
 import com.example.Token_Generation.Entity.Employee;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
 
+import java.util.Locale;
+
+
+@Component
+@Slf4j
 public class EmployeeMapper {
-    @Autowired
-    EmployeeDto employeeDto;
-    Employee employee;
-    public EmployeeDto toEmployeeDto(Employee employee){
-      employeeDto.setEmpName(employee.getEmpName());
-      employeeDto.setEmpEmail(employee.getEmpEmail());
-      employeeDto.setSalary(employee.getSalary());
-      employeeDto.setStatus(employee.getStatus());
 
-      return employeeDto;
-    }
-    public Employee toEmployeeEntity(EmployeeDto employeeDto){
-        employeeDto.setEmpEmail(employee.getEmpName());
-        employeeDto.setEmpName(employee.getEmpName());
-        employeeDto.setSalary(employee.getSalary());
+    public EmployeeDto toEmployeeDto(Employee employee) {
+        EmployeeDto employeeDto = new EmployeeDto();
+        employeeDto.setEmail(employee.getEmail());
+        String salary=String.valueOf(employee.getEmpSalary());
+        employeeDto.setEmpSalary(salary);
+        employeeDto.setEmpName(employee.getName());
         employeeDto.setStatus(employee.getStatus());
+        log.info("hello world");
+        employeeDto.setStatus(employee.getStatus());
+        return employeeDto;
+    }
+
+    public Employee toEntity(EmployeeDto employeeDto) {
+        Employee employee = new Employee();
+        employee.setName(employeeDto.getEmpName());
+        employee.setEmail(employeeDto.getEmail());
+        Double salary=Double.parseDouble(employeeDto.getEmpSalary());
+        employee.setEmpSalary(salary);
+        employee.setStatus(employeeDto.getStatus().toLowerCase(Locale.ROOT));
         return employee;
     }
-
 }
